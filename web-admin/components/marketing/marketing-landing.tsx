@@ -81,16 +81,18 @@ export function MarketingLanding({ policyText }: { policyText: string }) {
     </header>
 
     <main id="main">
-      <section className="brochure-hero">
+      <section className="brochure-hero" aria-labelledby="brochure-hero-title">
+        <picture className="brochure-hero-photo">
+          <source media="(max-width: 960px)" srcSet={`${media}flocktrax-hero-mobile.webp`} width="1200" height="838" />
+          <img src={`${media}flocktrax-hero.webp`} width="1706" height="922" alt="Dana tends the flock while Ken checks a tablet beside the barn controls." fetchPriority="high" />
+        </picture>
         <div className="brochure-hero-copy">
           <p className="eyebrow">Connected flock management</p>
-          <h1>From the Barn…<br />To the Big Picture.</h1>
+          <h1 id="brochure-hero-title">From the Barn…<br />To the Big Picture.</h1>
           <p className="hero-lead">One farm seeking insight. An integrator connecting multiple growers. A clearer picture for everyone.</p>
           <p>FlockTrax scales with your operation, connecting daily barn records with the people managing the flock.</p>
           <div className="hero-actions"><a className="button gold" href="#platform">Explore FlockTrax <ArrowRight size={19} /></a><a className="brochure-text-link" href="#contact">See it for your operation <ArrowUpRight size={18} /></a></div>
-          <div className="hero-signature"><span>Developed by Smotherman Farms, Ltd.</span><span>West, Texas</span></div>
         </div>
-        <figure className="brochure-hero-photo"><img src={`${media}barn.webp`} width="1536" height="1024" alt="Illustration of a grower recording flock information in a poultry barn" fetchPriority="high" /><figcaption>Record in the barn with FlockTrax-Mobile.</figcaption></figure>
       </section>
 
       <section className="brochure-connection section" aria-labelledby="connection-title">
