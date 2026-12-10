@@ -1,4 +1,5 @@
 import { isNewerValidWeight } from "./latest-valid-weight";
+import { isPendingDashboardPlacement } from "./dashboard-pending-placement";
 import { resolveFeedInventoryReading } from "@/lib/feed-inventory-reading";
 import { compareBarnOrder } from "@/lib/barn-sort";
 import { getBarnOrder, getSortBySortCode } from "@/lib/barn-sort-settings";
@@ -1262,7 +1263,7 @@ export async function getAdminData(): Promise<AdminDataBundle> {
         rowsForBarn.find(
           (candidate) =>
             candidate.lifecycle_stage === "scheduled" &&
-            isPlacementScheduledOnOrAfter(candidate, today, flockById),
+            isPendingDashboardPlacement(candidate, flockById.get(candidate.flock_id), today),
         ) ?? null;
       const row = activeRow ?? scheduledRow ?? null;
       const nextPlacementRow =
@@ -1697,7 +1698,22 @@ export async function getAdminData(): Promise<AdminDataBundle> {
       barnsByFarmId,
       flocks,
       breedOptions,
-      placementHints: [],
+      placementHints: placementRows
+        .filter((placement) =>
+          isPendingDashboardPlacement(placement, flockById.get(placement.flock_id), today),
+        )
+        .sort((left, right) => comparePlacementRows(left, right, flockById))
+        .map((placement) => {
+          const flock = flockById.get(placement.flock_id);
+          return {
+            placementCode: placement.placement_key,
+            farmName: farmById.get(placement.farm_id)?.farm_name ?? "Unknown farm",
+            barnCode: barnById.get(placement.barn_id)?.barn_code ?? "Unknown barn",
+            startDate: resolvePlacementScheduledDate(placement, flockById) ?? "",
+            projectedEndDate: placement.active_end ?? flock?.max_date ?? "Not scheduled",
+            flockCode: flock?.flock_number?.toString() ?? "TBD",
+          };
+        }),
       activePlacements,
     };
   } catch (error) {
