@@ -13,4 +13,15 @@ Source checkout: `D:\dev\FlockTrax-Production-Release` on branch `release/admin-
 
 Deployment checkout: `D:\dev\FlockTrax-Vacancy-Release`; deploy from its `web-admin` directory only after validating the intended change.
 
+## Hosted demo release log
+
+Carry shared production bug fixes to the hosted demo as part of the release. If a fix is deferred, record its production commit, database migration if any, and demo status here. When it ships, record the demo commit and verified deployment. Use the `demo-hosted` branch, the `flocktrax-demo` Vercel project, and the separate demo Supabase project `srkgobayrzidytmvoago`.
+
+| Production date | Fix | Production commit | Production migration | Hosted demo |
+| --- | --- | --- | --- | --- |
+| 2026-12-11 | Save failure dialog and flock number validation | `1526735` | None | Live on 2026-12-11, demo commit `177f688` |
+| 2026-12-11 | Livehaul Last Catch and next-day barn availability | `0806a6f` | `20261212014952_livehaul_last_catch.sql` | Live on 2026-12-11, demo commit `78e7dd5`, migration `20261212015423_livehaul_last_catch.sql` |
+
+Both fixes were verified on the [December 11 hosted demo deployment](https://vercel.com/flock-trax/flocktrax-demo/12mnaTe2mctx7kDfvaqYxK29bRdS) from demo branch head `8ce2c30`. Verification covered Vercel readiness, login and route redirects, and the Last Catch schema in the demo database.
+
 For new checkpoints, add a dated file and update this table with its status and concrete resume point. Keep previous checkpoint files for history. Record deployed application commits separately from documentation-only checkpoint commits.
