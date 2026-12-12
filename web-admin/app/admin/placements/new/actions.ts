@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getUserAccessBundle, resolveRoleTemplate } from "@/lib/access-control";
+import { getLastCatchNight } from "@/lib/placement-last-catch";
 import { FLOCK_NUMBER_FORMAT_ERROR, FLOCK_NUMBER_REQUIRED_ERROR, parseScheduleFlockNumber } from "@/lib/schedule-flock-number";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -292,7 +293,7 @@ export async function schedulePlacementAction(formData: FormData) {
     admin.from("barns").select("id,farm_id,barn_code").eq("id", barnId).maybeSingle(),
     admin
       .from("placements")
-      .select("id,flock_id,date_removed,placement_key,active_start,active_end")
+      .select("id,flock_id,date_removed,placement_key,active_start,active_end,last_catch_previous_end")
       .eq("barn_id", barnId)
       .not("lifecycle_stage", "in", "(canceled,unassigned)"),
     submittedGrowOutDays ? Promise.resolve(submittedGrowOutDays) : getSchedulerGrowOutDaysDefault(admin),
@@ -339,6 +340,7 @@ export async function schedulePlacementAction(formData: FormData) {
     }
     const siblingEnd =
       coerce(row.date_removed as unknown as FormDataEntryValue | null) ||
+      getLastCatchNight(row) ||
       coerce(row.active_end as unknown as FormDataEntryValue | null) ||
       coerce(flock?.max_date as unknown as FormDataEntryValue | null) ||
       addDays(siblingStart, growOutDays);
@@ -353,6 +355,7 @@ export async function schedulePlacementAction(formData: FormData) {
       selectedDate;
     const siblingEnd =
       coerce(overlap.date_removed as unknown as FormDataEntryValue | null) ||
+      getLastCatchNight(overlap) ||
       coerce(overlap.active_end as unknown as FormDataEntryValue | null) ||
       coerce(blockingFlock?.max_date as unknown as FormDataEntryValue | null) ||
       addDays(siblingStart, growOutDays);
@@ -570,7 +573,7 @@ export async function updatePlacementAction(formData: FormData) {
   const [currentPlacementResult, currentFlockResult] = await Promise.all([
     admin
       .from("placements")
-      .select("id,active_start,active_end,date_removed,lifecycle_stage,lh1_date,lh2_date,lh3_date")
+      .select("id,active_start,active_end,last_catch_previous_end,date_removed,lifecycle_stage,lh1_date,lh2_date,lh3_date")
       .eq("id", placementId)
       .maybeSingle(),
     admin
@@ -753,7 +756,7 @@ export async function updatePlacementAction(formData: FormData) {
     admin.from("flocks").select("id", { head: true, count: "exact" }).eq("farm_id", farmId).eq("flock_number", flockNumber).neq("id", flockId),
     admin
       .from("placements")
-      .select("id,flock_id,date_removed,placement_key,active_start,active_end")
+      .select("id,flock_id,date_removed,placement_key,active_start,active_end,last_catch_previous_end")
       .eq("barn_id", barnId)
       .neq("id", placementId)
       .not("lifecycle_stage", "in", "(canceled,unassigned)"),
@@ -806,12 +809,13 @@ export async function updatePlacementAction(formData: FormData) {
   const siblingFlockById = new Map(
     ((siblingFlocksResult.data ?? []) as Array<{ id: string; date_placed: string | null; max_date: string | null; flock_number: number | null }>).map((row) => [row.id, row]),
   );
-  const desiredEnd = dateRemoved || maxDate || canonicalPrimaryDate;
+  const desiredEnd = dateRemoved || getLastCatchNight(currentPlacement) || maxDate || canonicalPrimaryDate;
   const overlap = (placementsResult.data ?? []).find((row) => {
     const siblingFlock = siblingFlockById.get(row.flock_id);
     const siblingStart = coerceNullableDate(siblingFlock?.date_placed as unknown as FormDataEntryValue | null) || coerceNullableDate(row.active_start as unknown as FormDataEntryValue | null);
     const siblingEnd =
       coerceNullableDate(row.date_removed as unknown as FormDataEntryValue | null) ||
+      getLastCatchNight(row) ||
       coerceNullableDate(siblingFlock?.max_date as unknown as FormDataEntryValue | null) ||
       coerceNullableDate(row.active_end as unknown as FormDataEntryValue | null);
 
@@ -830,6 +834,7 @@ export async function updatePlacementAction(formData: FormData) {
       canonicalPrimaryDate;
     const siblingEnd =
       coerceNullableDate(overlap.date_removed as unknown as FormDataEntryValue | null) ||
+      getLastCatchNight(overlap) ||
       coerceNullableDate(siblingFlock?.max_date as unknown as FormDataEntryValue | null) ||
       coerceNullableDate(overlap.active_end as unknown as FormDataEntryValue | null) ||
       siblingStart;
@@ -1585,7 +1590,7 @@ export async function juggleScheduledPlacementAction(formData: FormData) {
     admin.from("feed_drops").select("id", { head: true, count: "exact" }).eq("placement_id", targetPlacementId),
     admin
       .from("placements")
-      .select("id,flock_id,date_removed,active_start,active_end")
+      .select("id,flock_id,date_removed,active_start,active_end,last_catch_previous_end")
       .eq("barn_id", barnId)
       .neq("id", placementId)
       .not("lifecycle_stage", "in", "(canceled,unassigned)"),
@@ -1729,6 +1734,7 @@ export async function juggleScheduledPlacementAction(formData: FormData) {
     date_removed: string | null;
     active_start: string | null;
     active_end: string | null;
+    last_catch_previous_end: string | null;
   }>).find((row) => {
     if (row.id === targetPlacementId) {
       return false;
@@ -1740,6 +1746,7 @@ export async function juggleScheduledPlacementAction(formData: FormData) {
       coerceNullableDate(row.active_start as unknown as FormDataEntryValue | null);
     const siblingEnd =
       coerceNullableDate(row.date_removed as unknown as FormDataEntryValue | null) ||
+      getLastCatchNight(row) ||
       coerceNullableDate(siblingFlock?.max_date as unknown as FormDataEntryValue | null) ||
       coerceNullableDate(row.active_end as unknown as FormDataEntryValue | null);
 

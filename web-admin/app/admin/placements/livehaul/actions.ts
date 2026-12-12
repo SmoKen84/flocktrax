@@ -79,6 +79,27 @@ async function getActor() {
   }
 }
 
+async function canWriteLivehaulFarm(farmId: string) {
+  const client = await createSupabaseServerClient();
+  const result = await client?.rpc("can_write_farm", { target_farm_id: farmId });
+  return result?.data === true && !result.error;
+}
+
+function livehaulScheduleSaveError(error: { code: string; message: string }): LivehaulActionState {
+  if (error.code === "23505" && error.message.includes("livehaul_schedule_one_last_catch")) {
+    return { status: "error", message: "This placement already has a Last Catch. Clear it on the other livehaul before marking this one." };
+  }
+  if (error.code === "23P01") {
+    return { status: "error", message: "This change would overlap another placement. Review the barn schedule before changing Last Catch." };
+  }
+  return { status: "error", message: error.message };
+}
+
+function revalidateLivehaulSchedule() {
+  revalidatePath("/admin/placements/livehaul");
+  revalidatePath("/admin/placements/new");
+}
+
 function sanitizePathPart(value: string) {
   return value
     .trim()
@@ -235,6 +256,7 @@ export async function createLivehaulScheduleAction(
   const requestedTargetSex = normalizeTargetSex(coerceNullableText(formData.get("target_sex")));
   const headTarget = coerceNullableNumber(formData.get("head_target"));
   const status = coerce(formData.get("status")) || "scheduled";
+  const lastCatch = formData.get("last_catch") === "true";
   const comment = coerce(formData.get("comment")) || null;
 
   if (!placementId || !lhDate) {
@@ -258,6 +280,9 @@ export async function createLivehaulScheduleAction(
   if (!farmId || !barnId || !flockId) {
     return { status: "error", message: "The selected placement is missing farm, barn, or flock context." };
   }
+  if (!(await canWriteLivehaulFarm(farmId))) {
+    return { status: "error", message: "You do not have permission to schedule livehauls for this farm." };
+  }
 
   const targetSex = requestedTargetSex ?? (await inferCreateTargetSex(admin, placementId, sequenceNum));
 
@@ -271,12 +296,13 @@ export async function createLivehaulScheduleAction(
     target_sex: targetSex,
     head_target: headTarget,
     status,
+    last_catch: lastCatch,
     comment,
     updated_by: actor.id,
   });
 
   if (error) {
-    return { status: "error", message: error.message };
+    return livehaulScheduleSaveError(error);
   }
 
   await writeActivityLog(admin, {
@@ -288,10 +314,10 @@ export async function createLivehaulScheduleAction(
     farmId,
     barnId,
     flockId,
-    meta: { lh_date: lhDate, sequence_num: sequenceNum, target_sex: targetSex, head_target: headTarget, status },
+    meta: { lh_date: lhDate, sequence_num: sequenceNum, target_sex: targetSex, head_target: headTarget, status, last_catch: lastCatch },
   });
 
-  revalidatePath("/admin/placements/livehaul");
+  revalidateLivehaulSchedule();
   return { status: "success", message: "Livehaul schedule saved." };
 }
 
@@ -433,6 +459,7 @@ export async function updateLivehaulScheduleAction(
   const headTarget = coerceNullableNumber(formData.get("head_target"));
   const headActual = coerceNullableNumber(formData.get("head_actual"));
   const requestedStatus = coerce(formData.get("status")) || "scheduled";
+  const lastCatch = formData.get("last_catch") === "true";
   const status = resolveLivehaulStatus({
     actualDate,
     headActual,
@@ -443,6 +470,9 @@ export async function updateLivehaulScheduleAction(
   if (!livehaulId || !placementId || !flockId || !farmId || !barnId || !lhDate) {
     return { status: "error", message: "Livehaul row details were incomplete." };
   }
+  if (!(await canWriteLivehaulFarm(farmId))) {
+    return { status: "error", message: "You do not have permission to edit livehauls for this farm." };
+  }
 
   const targetSex =
     requestedTargetSex ??
@@ -452,7 +482,7 @@ export async function updateLivehaulScheduleAction(
       sequenceNum,
     }));
 
-  const { error } = await admin
+  const { data, error } = await admin
     .from("livehaul_schedule")
     .update({
       lh_date: lhDate,
@@ -462,14 +492,22 @@ export async function updateLivehaulScheduleAction(
       head_target: headTarget,
       head_actual: headActual,
       status,
+      last_catch: lastCatch,
       comment,
       updated_by: actor.id,
     })
-    .eq("livehaul_id", livehaulId);
+    .eq("livehaul_id", livehaulId)
+    .eq("placement_id", placementId)
+    .eq("farm_id", farmId)
+    .eq("barn_id", barnId)
+    .eq("flock_id", flockId)
+    .select("livehaul_id")
+    .maybeSingle();
 
   if (error) {
-    return { status: "error", message: error.message };
+    return livehaulScheduleSaveError(error);
   }
+  if (!data) return { status: "error", message: "The livehaul schedule row could not be found." };
 
   await writeActivityLog(admin, {
     placementId,
@@ -480,10 +518,10 @@ export async function updateLivehaulScheduleAction(
     farmId,
     barnId,
     flockId,
-    meta: { lh_date: lhDate, sequence_num: sequenceNum, target_sex: targetSex, status, head_target: headTarget, head_actual: headActual },
+    meta: { lh_date: lhDate, sequence_num: sequenceNum, target_sex: targetSex, status, head_target: headTarget, head_actual: headActual, last_catch: lastCatch },
   });
 
-  revalidatePath("/admin/placements/livehaul");
+  revalidateLivehaulSchedule();
   return { status: "success", message: "Livehaul schedule updated." };
 }
 
@@ -512,12 +550,23 @@ export async function deleteLivehaulScheduleAction(
   if (!livehaulId || !placementId || !flockId || !farmId || !barnId) {
     return { status: "error", message: "Livehaul row details were incomplete." };
   }
+  if (!(await canWriteLivehaulFarm(farmId))) {
+    return { status: "error", message: "You do not have permission to delete livehauls for this farm." };
+  }
 
-  const { error } = await admin.from("livehaul_schedule").delete().eq("livehaul_id", livehaulId);
+  const { data, error } = await admin.from("livehaul_schedule").delete()
+    .eq("livehaul_id", livehaulId)
+    .eq("placement_id", placementId)
+    .eq("farm_id", farmId)
+    .eq("barn_id", barnId)
+    .eq("flock_id", flockId)
+    .select("livehaul_id")
+    .maybeSingle();
 
   if (error) {
-    return { status: "error", message: error.message };
+    return livehaulScheduleSaveError(error);
   }
+  if (!data) return { status: "error", message: "The livehaul schedule row could not be found." };
 
   await writeActivityLog(admin, {
     placementId,
@@ -531,7 +580,7 @@ export async function deleteLivehaulScheduleAction(
     meta: { lh_date: lhDate || null },
   });
 
-  revalidatePath("/admin/placements/livehaul");
+  revalidateLivehaulSchedule();
   return { status: "success", message: "Livehaul schedule removed." };
 }
 
