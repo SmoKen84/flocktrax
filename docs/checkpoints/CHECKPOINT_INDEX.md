@@ -21,7 +21,8 @@ Carry shared production bug fixes to the hosted demo as part of the release. If 
 | --- | --- | --- | --- | --- |
 | 2026-12-11 | Save failure dialog and flock number validation | `1526735` | None | Live on 2026-12-11, demo commit `177f688` |
 | 2026-12-11 | Livehaul Last Catch and next-day barn availability | `0806a6f` | `20261212014952_livehaul_last_catch.sql` | Live on 2026-12-11, demo commit `78e7dd5`, migration `20261212015423_livehaul_last_catch.sql` |
+| 2026-12-11 | Last Catch beside Date and Sequence on the Livehaul forms | `8188860` | None | Live on 2026-12-11, demo commit `4ea32c5` and [verified deployment](https://vercel.com/flock-trax/flocktrax-demo/4z2v7rjg5z9z5YwK3Y31aRPsNBCm) |
 
-Both fixes were verified on the [December 11 hosted demo deployment](https://vercel.com/flock-trax/flocktrax-demo/12mnaTe2mctx7kDfvaqYxK29bRdS) from demo branch head `8ce2c30`. Verification covered Vercel readiness, login and route redirects, and the Last Catch schema in the demo database.
+The save-dialog and Last Catch fixes were verified on the [initial December 11 hosted demo deployment](https://vercel.com/flock-trax/flocktrax-demo/12mnaTe2mctx7kDfvaqYxK29bRdS) from demo branch head `8ce2c30`. Verification covered Vercel readiness, login and route redirects, and the Last Catch schema in the demo database.
 
 For new checkpoints, add a dated file and update this table with its status and concrete resume point. Keep previous checkpoint files for history. Record deployed application commits separately from documentation-only checkpoint commits.
