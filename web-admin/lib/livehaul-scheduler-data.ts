@@ -44,6 +44,7 @@ export type LivehaulScheduleRow = {
   barnCode: string;
   farmName: string;
   lhDate: string;
+  lastCatch: boolean;
   sequenceNum: number | null;
   actualDate: string | null;
   actualAt: string | null;
@@ -120,6 +121,7 @@ type LivehaulScheduleDbRow = {
   farm_id: string;
   barn_id: string;
   lh_date: string;
+  last_catch: boolean;
   sequence_num: number | null;
   actual_date: string | null;
   actual_at: string | null;
@@ -198,13 +200,13 @@ export async function getLivehaulSchedulerBundle(options?: {
       scopeToSingleBarn
         ? supabase
             .from("livehaul_schedule")
-            .select("livehaul_id,placement_id,flock_id,farm_id,barn_id,lh_date,sequence_num,actual_date,actual_at,target_sex,head_target,head_actual,status,comment")
+            .select("livehaul_id,placement_id,flock_id,farm_id,barn_id,lh_date,last_catch,sequence_num,actual_date,actual_at,target_sex,head_target,head_actual,status,comment")
             .eq("barn_id", selectedBarnId)
             .order("lh_date", { ascending: false })
         : scopeToFarm
           ? supabase
               .from("livehaul_schedule")
-              .select("livehaul_id,placement_id,flock_id,farm_id,barn_id,lh_date,sequence_num,actual_date,actual_at,target_sex,head_target,head_actual,status,comment")
+              .select("livehaul_id,placement_id,flock_id,farm_id,barn_id,lh_date,last_catch,sequence_num,actual_date,actual_at,target_sex,head_target,head_actual,status,comment")
               .eq("farm_id", selectedFarmId)
               .order("lh_date", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
@@ -327,6 +329,7 @@ export async function getLivehaulSchedulerBundle(options?: {
       barnCode: barn?.barn_code ?? "Barn",
       farmName: farm?.farm_name ?? "Unnamed Farm",
       lhDate: row.lh_date,
+      lastCatch: row.last_catch,
       sequenceNum: row.sequence_num,
       actualDate: row.actual_date,
       actualAt: row.actual_at,

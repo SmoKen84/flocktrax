@@ -1,6 +1,7 @@
 import { compareBarnOrder } from "@/lib/barn-sort";
 import { getSortBySortCode } from "@/lib/barn-sort-settings";
 import type { PlacementLifecycleStage } from "@/lib/types";
+import { getLastCatchNight } from "@/lib/placement-last-catch";
 import { unstable_noStore as noStore } from "next/cache";
 
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -28,6 +29,7 @@ export type PlacementSchedulerWindow = {
   lifecycleStage: PlacementLifecycleStage;
   startDate: string;
   endDate: string;
+  blockedThrough: string;
   actualEndDate: string | null;
   farmId: string;
   isFuture: boolean;
@@ -142,6 +144,7 @@ type PlacementRow = {
   lh3_date: string | null;
   active_start: string | null;
   active_end: string | null;
+  last_catch_previous_end: string | null;
   unassigned_at: string | null;
 };
 
@@ -270,7 +273,7 @@ export async function getPlacementSchedulerBundle(): Promise<PlacementSchedulerB
       .order("date_placed", { ascending: false }),
     supabase
       .from("placements")
-      .select("id,farm_id,barn_id,flock_id,lifecycle_stage,date_removed,is_active,placement_key,lh1_date,lh2_date,lh3_date,active_start,active_end,unassigned_at")
+      .select("id,farm_id,barn_id,flock_id,lifecycle_stage,date_removed,is_active,placement_key,lh1_date,lh2_date,lh3_date,active_start,active_end,last_catch_previous_end,unassigned_at")
       .order("created_at", { ascending: false }),
     supabase.schema("platform").from("settings").select("name,value,is_active").limit(50),
     supabase.from("app_settings").select("group,name,value"),
@@ -535,6 +538,7 @@ export async function getPlacementSchedulerBundle(): Promise<PlacementSchedulerB
       lifecycleStage: row.lifecycle_stage ?? "scheduled",
       startDate,
       endDate: projectedEnd,
+      blockedThrough: normalize(row.date_removed) || getLastCatchNight(row) || projectedEnd,
       actualEndDate: normalize(row.date_removed) || null,
       farmId: row.farm_id || flock?.farm_id || "",
       isFuture,

@@ -237,7 +237,7 @@ export default async function NewPlacementPage({ searchParams }: NewPlacementPag
     (selectedDate && selectedBarn
       ? mode === "placements"
         ? windows.find((window) => selectedDate === window.startDate) ?? null
-        : windows.find((window) => selectedDate >= window.startDate && selectedDate <= window.endDate) ?? null
+        : windows.find((window) => selectedDate >= window.startDate && selectedDate <= window.blockedThrough) ?? null
       : null);
   const canManageSelectedLifecycle = selectedPlacement ? await canManagePlacementLifecycle(selectedPlacement.farmId) : false;
   const canCancelSelectedPlacement = Boolean(
@@ -962,7 +962,7 @@ export default async function NewPlacementPage({ searchParams }: NewPlacementPag
 
               <div className="placement-scheduler-projection">
                 <span>Scheduled Placement</span>
-                <strong>{`${selectedPlacement.startDate} through ${selectedPlacement.endDate}`}</strong>
+                <strong>{`${selectedPlacement.startDate} through ${selectedPlacement.blockedThrough}`}</strong>
                 <p>
                   Because this flock is still scheduled in the future, changing the planned placement date here will update the barn calendar reservation.
                 </p>
@@ -1246,6 +1246,7 @@ type CalendarWindow = {
   flockNumber?: number | null;
   startDate: string;
   endDate: string;
+  blockedThrough: string;
   actualEndDate?: string | null;
   isActive?: boolean;
   isComplete?: boolean;
@@ -1324,7 +1325,7 @@ function buildCalendar(month: string, windows: CalendarWindow[], selectedDate: s
     const items = tonedWindows.filter((window) =>
       window.lifecycleStage === "canceled"
         ? iso === window.startDate
-        : iso >= window.startDate && iso <= window.endDate,
+        : iso >= window.startDate && iso <= window.blockedThrough,
     );
     const secondaryArrivals = tonedWindows.flatMap((window) => buildSecondaryArrivalBadges(window).filter((badge) => badge.id.endsWith(iso)));
     const hasLiveHaulScheduled = items.some(

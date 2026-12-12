@@ -299,7 +299,9 @@ export default async function LivehaulSchedulerPage({ searchParams }: LivehaulSc
                         <small>{`Flock ${row.flockCode}`}</small>
                         <small>{formatHeadTarget(row.headTarget)}</small>
                       </span>
-                      <span className="placement-scheduler-recap-state">{formatStatus(row.status)}</span>
+                      <span className="placement-scheduler-recap-state">
+                        {formatStatus(row.status)}{row.lastCatch && row.status !== "cancelled" ? " · Last Catch" : ""}
+                      </span>
                     </Link>
                   ))
                 ) : (
