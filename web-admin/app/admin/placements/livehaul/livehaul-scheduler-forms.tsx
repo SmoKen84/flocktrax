@@ -90,7 +90,7 @@ export function LivehaulCreateForm({
   }, [returnHref, router, state.status]);
 
   return (
-    <form action={formAction} className="placement-scheduler-form">
+    <form action={formAction} className="placement-scheduler-form livehaul-schedule-form">
       <input name="farm_id" type="hidden" value={farmId} />
       <input name="barn_id" type="hidden" value={barnId} />
       <input name="month" type="hidden" value={month} />
@@ -110,7 +110,7 @@ export function LivehaulCreateForm({
       ) : null}
 
       <div className="form-grid">
-        <label className="field">
+        <label className="field field-note-wide">
           <span>Flock / Placement</span>
           <select
             name="placement_id"
@@ -125,19 +125,22 @@ export function LivehaulCreateForm({
             ))}
           </select>
         </label>
-        <label className="field">
-          <span>Date</span>
-          <input name="lh_date" onChange={(event) => setLhDate(event.target.value)} type="date" value={lhDate} required />
-        </label>
+        <div className="livehaul-schedule-timing">
+          <label className="field">
+            <span>Date</span>
+            <input name="lh_date" onChange={(event) => setLhDate(event.target.value)} type="date" value={lhDate} required />
+          </label>
+          <label className="field">
+            <span>Sequence</span>
+            <input name="sequence_num" onChange={(event) => setSequenceNum(event.target.value)} type="number" min="1" value={sequenceNum} />
+          </label>
+          <LastCatchField checked={lastCatch} onChange={setLastCatch} />
+        </div>
         {selectedPlacement ? (
           <div className="field-note field-note-wide">
             {`Selected: flock ${selectedPlacement.flockCode}, placement ${selectedPlacement.placementCode}, ${formatStage(selectedPlacement.lifecycleStage)}${selectedPlacementAgeOnLivehaul !== null ? `, age ${selectedPlacementAgeOnLivehaul}d on livehaul date` : ""}`}
           </div>
         ) : null}
-        <label className="field">
-          <span>Sequence</span>
-          <input name="sequence_num" onChange={(event) => setSequenceNum(event.target.value)} type="number" min="1" value={sequenceNum} />
-        </label>
         <label className="field">
           <span>Target Sex</span>
           <select name="target_sex" onChange={(event) => setTargetSex(event.target.value)} value={targetSex}>
@@ -160,7 +163,6 @@ export function LivehaulCreateForm({
           </select>
         </label>
       </div>
-      <LastCatchField checked={lastCatch} onChange={setLastCatch} />
       <label className="field">
         <span>Comment</span>
         <textarea name="comment" rows={3} placeholder="Optional planning note, change reason, or catch expectation." />
@@ -189,7 +191,7 @@ export function LivehaulScheduleEditor({ returnHref, month, row }: { returnHref:
 
   return (
     <div className="placement-scheduler-window-card">
-      <form action={updateAction} className="placement-scheduler-form">
+      <form action={updateAction} className="placement-scheduler-form livehaul-schedule-form">
         <input name="livehaul_id" type="hidden" value={row.livehaulId} />
         <input name="placement_id" type="hidden" value={row.placementId} />
         <input name="flock_id" type="hidden" value={row.flockId} />
@@ -243,7 +245,7 @@ export function LivehaulScheduleEditor({ returnHref, month, row }: { returnHref:
           </div>
         </div>
 
-        <div className="placement-scheduler-triplet">
+        <div className="livehaul-schedule-timing">
           <label className="field">
             <span>Date</span>
             <input name="lh_date" onChange={(event) => setLhDate(event.target.value)} type="date" value={lhDate} required />
@@ -252,6 +254,10 @@ export function LivehaulScheduleEditor({ returnHref, month, row }: { returnHref:
             <span>Sequence</span>
             <input name="sequence_num" type="number" min="1" defaultValue={row.sequenceNum ?? ""} />
           </label>
+          <LastCatchField checked={lastCatch} onChange={setLastCatch} />
+        </div>
+
+        <div className="placement-scheduler-triplet">
           <label className="field">
             <span>Actual Date</span>
             <input name="actual_date" type="date" defaultValue={row.actualDate ?? ""} />
@@ -293,7 +299,6 @@ export function LivehaulScheduleEditor({ returnHref, month, row }: { returnHref:
           Entering an actual date or actual head count will mark this livehaul completed unless you explicitly set another status.
         </div>
 
-        <LastCatchField checked={lastCatch} onChange={setLastCatch} />
         <label className="field">
           <span>Comment</span>
           <textarea name="comment" rows={2} defaultValue={row.comment ?? ""} />
@@ -330,12 +335,16 @@ export function LivehaulScheduleEditor({ returnHref, month, row }: { returnHref:
 
 function LastCatchField({ checked, onChange }: { checked: boolean; onChange: (checked: boolean) => void }) {
   return (
-    <label className="reports-hub-checkbox-field">
-      <input checked={checked} name="last_catch" onChange={(event) => onChange(event.target.checked)} type="checkbox" value="true" />
-      <div>
-        <strong>Last Catch</strong>
-        <small>Final catch night. The barn becomes available to schedule from the following day.</small>
-      </div>
+    <label className="field livehaul-last-catch">
+      <span>Last Catch</span>
+      <input
+        checked={checked}
+        name="last_catch"
+        onChange={(event) => onChange(event.target.checked)}
+        title="Final catch night. The barn becomes available to schedule from the following day."
+        type="checkbox"
+        value="true"
+      />
     </label>
   );
 }
