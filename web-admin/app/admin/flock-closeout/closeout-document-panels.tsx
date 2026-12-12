@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionSaveErrorDialog } from "@/components/save-error-dialog";
 import type { ReactNode } from "react";
 import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -432,6 +433,7 @@ function ArchiveUploadModal({
             <textarea name="notes" placeholder="Optional archive note" rows={3} />
           </label>
 
+          <ActionSaveErrorDialog result={state} />
           {state.message ? (
             <p className={state.status === "error" ? "feed-ticket-doc-error" : "feed-ticket-doc-success"}>{state.message}</p>
           ) : null}

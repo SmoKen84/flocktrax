@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getUserAccessBundle, resolveRoleTemplate } from "@/lib/access-control";
+import { FLOCK_NUMBER_FORMAT_ERROR, FLOCK_NUMBER_REQUIRED_ERROR, parseScheduleFlockNumber } from "@/lib/schedule-flock-number";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 function coerce(value: FormDataEntryValue | null) {
@@ -257,7 +258,8 @@ export async function schedulePlacementAction(formData: FormData) {
   const barnId = coerce(formData.get("barn_id"));
   const selectedDate = coerce(formData.get("selected_date"));
   const month = coerce(formData.get("month"));
-  const requestedFlockNumber = coerceNullableNumber(formData.get("flock_number"));
+  const flockNumberInput = coerce(formData.get("flock_number"));
+  const requestedFlockNumber = parseScheduleFlockNumber(flockNumberInput);
   const submittedGrowOutDays = coerceNullableNumber(formData.get("grow_out_days"));
   const femaleCount = coerceNullableNumber(formData.get("start_cnt_females"));
   const maleCount = coerceNullableNumber(formData.get("start_cnt_males"));
@@ -268,8 +270,14 @@ export async function schedulePlacementAction(formData: FormData) {
     redirect(buildLocation({ farm: farmId || null, barn: barnId || null, month: month || null, error: "Select a farm, barn, and calendar date before scheduling." }));
   }
 
-  if (!requestedFlockNumber) {
-    redirect(buildLocation({ farm: farmId, barn: barnId, date: selectedDate, month: month || selectedDate.slice(0, 7), error: "Enter the integrator flock number before scheduling this placement." }));
+  if (requestedFlockNumber === null) {
+    redirect(buildLocation({
+      farm: farmId,
+      barn: barnId,
+      date: selectedDate,
+      month: month || selectedDate.slice(0, 7),
+      error: flockNumberInput ? FLOCK_NUMBER_FORMAT_ERROR : FLOCK_NUMBER_REQUIRED_ERROR,
+    }));
   }
 
   if (submittedFemalePlacedDate && submittedFemalePlacedDate < selectedDate) {

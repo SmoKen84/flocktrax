@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { recalculateQueueCloseoutTotalsAction } from "@/app/admin/flock-closeout/actions";
 import { PageHeader } from "@/components/page-header";
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import { getCloseoutQueueData } from "@/lib/closeout-data";
 import { canAccessFarmManagerReport, getPlacementEditorActorAccess } from "@/lib/placement-editor-access";
 
@@ -24,6 +25,7 @@ export default async function FlockCloseoutPage({ searchParams }: FlockCloseoutP
 
   return (
     <>
+      <RedirectSaveErrorDialog />
       <PageHeader
         eyebrow="Closeout"
         title="Flock Closeout Queue"

@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+﻿import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
+import Link from "next/link";
 
 import { LivehaulFilterForm } from "@/app/admin/placements/livehaul/livehaul-filter-form";
 import { LivehaulMonthPicker } from "@/app/admin/placements/livehaul/livehaul-month-picker";
@@ -107,10 +108,11 @@ export default async function LivehaulSchedulerPage({ searchParams }: LivehaulSc
         body={heroBody}
       />
 
+      <RedirectSaveErrorDialog />
       {error ? (
         <div className="placement-scheduler-feedback" data-tone="danger">
           <span className="status-pill" data-tone="danger">Error</span>
-          <p>{decodeURIComponent(error)}</p>
+          <p>{error}</p>
         </div>
       ) : null}
       {notice ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionSaveErrorDialog } from "@/components/save-error-dialog";
 import { useActionState, useEffect } from "react";
 
 import {
@@ -68,6 +69,7 @@ export function FeedTicketDocumentUploader({
             <textarea name="notes" placeholder="Optional audit note or scan context" rows={3} />
           </label>
 
+          <ActionSaveErrorDialog result={state} />
           {state.message ? (
             <p className={state.status === "error" ? "feed-ticket-doc-error" : "feed-ticket-doc-success"}>{state.message}</p>
           ) : null}

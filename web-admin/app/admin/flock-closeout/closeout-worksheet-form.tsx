@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionSaveErrorDialog } from "@/components/save-error-dialog";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { createPortal } from "react-dom";
@@ -246,6 +247,7 @@ export function CloseoutWorksheetForm({ item, readOnly = false }: { item: Closeo
                 {state.status === "success" ? "Saved" : "Error"}
               </span>
               <div className="closeout-worksheet-feedback-body">
+                <ActionSaveErrorDialog result={state} />
                 <p>{state.message}</p>
                 {!readOnly && state.status === "success" && state.readyToArchive ? (
                   <button className="button-secondary" formAction={archivePlacementCloseoutAction} type="submit">

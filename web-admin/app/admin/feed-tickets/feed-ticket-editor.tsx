@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveErrorDialog } from "@/components/save-error-dialog";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -121,6 +122,7 @@ export function FeedTicketEditor({ ticketId, onClose, onSaved, printReportHelpTe
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [messageTone, setMessageTone] = useState<"error" | "success">("error");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [item, setItem] = useState<EditorItem | null>(null);
   const [placementOptions, setPlacementOptions] = useState<PlacementOption[]>([]);
   const [ticketNumberDefaults, setTicketNumberDefaults] = useState<{
@@ -334,6 +336,7 @@ export function FeedTicketEditor({ ticketId, onClose, onSaved, printReportHelpTe
     if (validation) {
       setMessageTone("error");
       setMessage(validation);
+      setSaveError(validation);
       return;
     }
 
@@ -365,7 +368,9 @@ export function FeedTicketEditor({ ticketId, onClose, onSaved, printReportHelpTe
       onSaved(saved.id ?? null);
     } catch (error) {
       setMessageTone("error");
-      setMessage(error instanceof Error ? error.message : "Feed ticket save failed.");
+      const reason = error instanceof Error ? error.message : "Feed ticket save failed.";
+      setMessage(reason);
+      setSaveError(reason);
     } finally {
       setSaving(false);
     }
@@ -523,6 +528,7 @@ export function FeedTicketEditor({ ticketId, onClose, onSaved, printReportHelpTe
             </div>
           </div>
 
+          <SaveErrorDialog message={saveError} onDismiss={() => setSaveError(null)} />
           {message ? (
             <div className={`feed-ticket-editor-banner ${messageTone === "success" ? "is-success" : "is-error"}`}>{message}</div>
           ) : null}

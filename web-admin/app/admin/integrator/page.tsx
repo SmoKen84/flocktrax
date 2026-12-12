@@ -1,3 +1,4 @@
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import { PageHeader } from "@/components/page-header";
 import { saveIntegratorProfileAction } from "@/app/admin/integrator/actions";
 import { getIntegratorBundle } from "@/lib/integrator-data";
@@ -36,10 +37,11 @@ export default async function IntegratorPage({ searchParams }: IntegratorPagePro
             </div>
           </div>
 
+          <RedirectSaveErrorDialog />
           {error ? (
             <div className="integrator-feedback-row" data-tone="danger">
               <span className="status-pill" data-tone="danger">Error</span>
-              <p className="integrator-feedback-copy">{decodeURIComponent(error)}</p>
+              <p className="integrator-feedback-copy">{error}</p>
             </div>
           ) : null}
           {notice ? (
