@@ -1,3 +1,4 @@
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import { canManagePlacementLifecycle } from "@/lib/placement-lifecycle-access";
 import { getBarnOrder } from "@/lib/barn-sort-settings";
 import type { ReactNode } from "react";
@@ -307,10 +308,11 @@ export default async function NewPlacementPage({ searchParams }: NewPlacementPag
         body={heroBody}
       />
 
+      <RedirectSaveErrorDialog />
       {error ? (
         <div className="placement-scheduler-feedback" data-tone="danger">
           <span className="status-pill" data-tone="danger">Error</span>
-          <p>{decodeURIComponent(error)}</p>
+          <p>{error}</p>
         </div>
       ) : null}
       {notice ? (

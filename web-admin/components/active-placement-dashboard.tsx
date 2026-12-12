@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionSaveErrorDialog } from "@/components/save-error-dialog";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition, type KeyboardEvent, type MouseEvent } from "react";
@@ -399,6 +400,7 @@ function PlacementEditorPopup({
               <p className="dashboard-placement-editor-note">{placement.placementEditorAccess.message}</p>
             ) : null}
 
+            <ActionSaveErrorDialog result={actionState} />
             {actionState.status !== "idle" ? (
               <p
                 className={
@@ -1138,6 +1140,7 @@ function PlacementTile({
               </div>
             )}
           </dl>
+          <ActionSaveErrorDialog result={actionState} />
           {actionState.status === "error" ? (
             <p className="tile-subpanel-feedback">{actionState.message}</p>
           ) : null}

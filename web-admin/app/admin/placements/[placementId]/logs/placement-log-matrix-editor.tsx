@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionSaveErrorDialog } from "@/components/save-error-dialog";
 import { useActionState, useMemo, useState } from "react";
 
 import {
@@ -314,6 +315,7 @@ export function PlacementLogMatrixEditor({ bundle }: { bundle: PlacementLogMatri
               <span className="status-pill" data-tone={state.status === "success" ? "good" : "danger"}>
                 {state.status === "success" ? "Saved" : "Error"}
               </span>
+              <ActionSaveErrorDialog result={state} />
               <p>{state.message}</p>
             </div>
           ) : (

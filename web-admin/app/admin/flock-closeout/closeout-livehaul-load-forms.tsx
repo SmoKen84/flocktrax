@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionSaveErrorDialog } from "@/components/save-error-dialog";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -239,6 +240,7 @@ function CloseoutLivehaulStatusControl({
       <button className="button-secondary closeout-livehaul-status-save" type="submit">
         Save
       </button>
+      <ActionSaveErrorDialog result={state} />
       {state.status !== "idle" ? (
         <span className="closeout-livehaul-status-feedback" data-tone={state.status === "success" ? "good" : "danger"}>
           {state.status === "success" ? "Saved" : state.message}
@@ -330,12 +332,13 @@ function CloseoutLivehaulLoadEditorRow({
 
   return (
     <div className="closeout-load-row-wrap">
+      <ActionSaveErrorDialog result={deleteState} />
       <LoadRowForm
         action={updateAction}
         actionLabel={updatePending ? "..." : "OK"}
         deleteAction={deleteAction}
         deleteActionLabel={deletePending ? "..." : "X"}
-        feedbackState={updateState.status !== "idle" ? updateState : deleteState}
+        feedbackState={updateState}
         hiddenFields={{
           load_id: load.id,
           livehaul_id: livehaul.livehaulId,
@@ -411,6 +414,7 @@ function LoadRowForm({
         <input key={name} name={name} type="hidden" value={value} />
       ))}
 
+      <ActionSaveErrorDialog result={feedbackState} />
       {feedbackState.status !== "idle" ? (
         <div className="placement-scheduler-feedback closeout-load-feedback" data-tone={feedbackState.status === "success" ? "good" : "danger"}>
           <span className="status-pill" data-tone={feedbackState.status === "success" ? "good" : "danger"}>

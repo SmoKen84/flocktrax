@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { ActionSaveErrorDialog } from "@/components/save-error-dialog";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -96,6 +97,7 @@ export function LivehaulCreateForm({
         {`Schedule an additional livehaul for barn ${barnCode} on ${selectedDate}. This is designed to flex past 3 nights when the flock needs a 4th haul.`}
       </div>
 
+      <ActionSaveErrorDialog result={state} />
       {state.status !== "idle" ? (
         <div className="placement-scheduler-feedback" data-tone={state.status === "success" ? "good" : "danger"}>
           <span className="status-pill" data-tone={state.status === "success" ? "good" : "danger"}>
@@ -190,6 +192,8 @@ export function LivehaulScheduleEditor({ returnHref, month, row }: { returnHref:
         <input name="barn_id" type="hidden" value={row.barnId} />
         <input name="month" type="hidden" value={month} />
 
+        <ActionSaveErrorDialog result={updateState} />
+        <ActionSaveErrorDialog result={deleteState} />
         {(updateState.status !== "idle" || deleteState.status !== "idle") ? (
           <div
             className="placement-scheduler-feedback"

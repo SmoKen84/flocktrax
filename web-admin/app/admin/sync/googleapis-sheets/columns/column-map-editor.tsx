@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveErrorDialog } from "@/components/save-error-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
@@ -45,6 +46,7 @@ export function FarmColumnMapEditor({
   const [draftRows, setDraftRows] = useState<GoogleSheetsColumnMapRowInput[]>(initialRows);
   const [initialSnapshot, setInitialSnapshot] = useState<GoogleSheetsColumnMapRowInput[]>(initialRows);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const isDirty = JSON.stringify(draftRows) !== JSON.stringify(initialSnapshot);
@@ -70,7 +72,9 @@ export function FarmColumnMapEditor({
       });
 
       if (!result.ok) {
-        setFeedback(`Could not save this farm map. Error key: ${result.error}`);
+        const reason = `Could not save this farm map (${result.error}).`;
+        setFeedback(reason);
+        setSaveError(reason);
         return;
       }
 
@@ -82,6 +86,7 @@ export function FarmColumnMapEditor({
 
   return (
     <article className="card sync-column-map-card" data-enabled={isEnabled} data-has-paused={hasPausedRows}>
+      <SaveErrorDialog message={saveError} onDismiss={() => setSaveError(null)} />
       <div className="sync-engine-card-header">
         <div>
           <p className="settings-card-title">{farmName}</p>

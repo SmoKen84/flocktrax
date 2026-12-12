@@ -1,3 +1,4 @@
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import { saveGoogleSheetsConfigAction } from "@/app/admin/sync/googleapis-sheets/actions";
 import { SyncEngineNav } from "@/app/admin/sync/googleapis-sheets/sync-engine-nav";
 import { PageHeader } from "@/components/page-header";
@@ -24,6 +25,7 @@ export default async function GoogleSheetsConfigPage({ searchParams }: GoogleShe
 
       <section className="panel sync-engine-page">
         {saved ? <p className="sync-engine-banner sync-engine-banner-success">Google Sheets workbook settings saved.</p> : null}
+        <RedirectSaveErrorDialog message={error ? "Could not save Google Sheets settings. Error code: " + error : undefined} />
         {error ? (
           <p className="sync-engine-banner sync-engine-banner-error">
             Could not save the Google Sheets config. Error key: <code>{error}</code>

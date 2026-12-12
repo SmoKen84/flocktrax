@@ -1,3 +1,4 @@
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import Link from "next/link";
 
 import {
@@ -284,6 +285,7 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
       </section>
 
       {notice ? <p className="issues-console-feedback issues-console-feedback--success">{notice}</p> : null}
+      <RedirectSaveErrorDialog />
       {error ? <p className="issues-console-feedback issues-console-feedback--error">{error}</p> : null}
 
       <section className="panel action-items-filter-band">

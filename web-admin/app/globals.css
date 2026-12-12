@@ -20,6 +20,32 @@
   --font-serif: var(--font-fraunces), Georgia, serif;
 }
 
+.save-error-dialog {
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel-strong);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.save-error-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.save-error-dialog h2 {
+  margin: 0;
+  color: var(--danger);
+}
+
+.save-error-dialog p {
+  margin: 0.75rem 0 1.25rem;
+}
+
 .sync-engine-page {
   display: grid;
   gap: 1.5rem;

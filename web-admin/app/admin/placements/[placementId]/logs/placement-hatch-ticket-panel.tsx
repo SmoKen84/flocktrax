@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionSaveErrorDialog } from "@/components/save-error-dialog";
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -141,6 +142,7 @@ function PlacementHatchTicketUploader({
             <textarea name="notes" placeholder="Optional hatchery note or scan context" rows={3} />
           </label>
 
+          <ActionSaveErrorDialog result={state} />
           {state.message ? (
             <p className={state.status === "error" ? "feed-ticket-doc-error" : "feed-ticket-doc-success"}>{state.message}</p>
           ) : null}

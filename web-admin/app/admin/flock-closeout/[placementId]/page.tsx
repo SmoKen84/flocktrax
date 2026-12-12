@@ -5,6 +5,7 @@ import { CloseoutDocumentChecklist } from "@/app/admin/flock-closeout/closeout-d
 import { CloseoutLivehaulLoadsPanel } from "@/app/admin/flock-closeout/closeout-livehaul-load-forms";
 import { CloseoutWorksheetForm } from "@/app/admin/flock-closeout/closeout-worksheet-form";
 import { PageHeader } from "@/components/page-header";
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import { getCloseoutQueueData } from "@/lib/closeout-data";
 import {
   BILL_OF_LADING_DOCUMENT_ROLE,
@@ -67,6 +68,7 @@ export default async function CloseoutPlacementPage({ params, searchParams }: Cl
 
   return (
     <>
+      <RedirectSaveErrorDialog />
       <PageHeader
         eyebrow={isArchived ? "Flock Archive" : "Closeout"}
         title={item.placementCode}

@@ -1,3 +1,4 @@
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import Link from "next/link";
 
 import {
@@ -200,10 +201,11 @@ export async function FarmStructureView({
 
       <div className="farm-structure-summary-divider" aria-hidden="true" />
 
+      <RedirectSaveErrorDialog />
       {error ? (
         <div className="farm-structure-feedback-row" data-tone="danger">
           <span className="status-pill" data-tone="danger">Error</span>
-          <p className="farm-structure-feedback-copy">{decodeURIComponent(error)}</p>
+          <p className="farm-structure-feedback-copy">{error}</p>
         </div>
       ) : null}
       {notice ? (

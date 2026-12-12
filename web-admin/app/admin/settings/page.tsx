@@ -1,3 +1,4 @@
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import Link from "next/link";
 
 import {
@@ -94,7 +95,8 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
             <p className="settings-card-title">FlockTrax Options</p>
           </div>
 
-          {error ? <p className="login-banner login-banner-error">{decodeURIComponent(error)}</p> : null}
+          <RedirectSaveErrorDialog />
+          {error ? <p className="login-banner login-banner-error">{error}</p> : null}
           {notice ? <p className="login-banner login-banner-notice">{decodeURIComponent(notice)}</p> : null}
 
           <form className="settings-group-row" method="get">

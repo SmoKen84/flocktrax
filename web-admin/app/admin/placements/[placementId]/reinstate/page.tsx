@@ -1,3 +1,4 @@
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
@@ -24,6 +25,7 @@ export default async function ReinstatePlacementPage({ params, searchParams }: {
     <PageHeader eyebrow="Placement Scheduling" title={`Reinstate ${review.placement.placement_key}`}
       body="Choose a placement date, review its feed allocations, then confirm. The flock returns to scheduling; bird arrival remains a separate step." />
     <section className="panel card">
+      <RedirectSaveErrorDialog />
       {error ? <p role="alert">{error}</p> : null}
       <form method="get" action={`/admin/placements/${placementId}/reinstate`}>
         <label className="field"><span>Placement date</span><input type="date" name="date" defaultValue={review.date} required /></label>

@@ -2,7 +2,7 @@
 
 import { createHash } from "crypto";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 
 import {
   CLOSEOUT_SHEET_SNAPSHOT_DOCUMENT_ROLE,
@@ -167,7 +167,25 @@ function deriveLiveWeightFromLivehaul(
   return total > 0 ? total : null;
 }
 
+async function redirectOnCloseoutFailure(location: URL, operation: () => Promise<void>) {
+  try {
+    return await operation();
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Closeout change failed", error);
+    location.searchParams.set("error", "The closeout change could not be completed. Check the current values before retrying.");
+    redirect(location.pathname + location.search);
+  }
+}
+
 export async function recalculateQueueCloseoutTotalsAction(formData: FormData) {
+  const location = new URL("/admin/flock-closeout", "http://localhost");
+  const page = coerce(formData.get("page"));
+  if (page) location.searchParams.set("page", page);
+  return redirectOnCloseoutFailure(location, () => recalculateQueueCloseoutTotals(formData));
+}
+
+async function recalculateQueueCloseoutTotals(formData: FormData) {
   const admin = createSupabaseAdminClient();
   const actor = await getActor();
 
@@ -498,7 +516,18 @@ export async function uploadPlacementMiscDocumentAction(
   return { status: "success", message: "Supporting document archived." };
 }
 
+function closeoutLocation(formData: FormData) {
+  const location = new URL("/admin/flock-closeout", "http://localhost");
+  const placementId = coerce(formData.get("placement_id"));
+  if (/^[a-f0-9-]{36}$/i.test(placementId)) location.pathname += `/${placementId}`;
+  return location;
+}
+
 export async function recalculatePlacementCloseoutTotalsAction(formData: FormData) {
+  return redirectOnCloseoutFailure(closeoutLocation(formData), () => recalculatePlacementCloseoutTotals(formData));
+}
+
+async function recalculatePlacementCloseoutTotals(formData: FormData) {
   const admin = createSupabaseAdminClient();
   const actor = await getActor();
 
@@ -956,6 +985,10 @@ export async function saveArchivedCloseoutNotesAction(
 }
 
 export async function archivePlacementCloseoutAction(formData: FormData) {
+  return redirectOnCloseoutFailure(closeoutLocation(formData), () => archivePlacementCloseout(formData));
+}
+
+async function archivePlacementCloseout(formData: FormData) {
   const admin = createSupabaseAdminClient();
   const actor = await getActor();
 

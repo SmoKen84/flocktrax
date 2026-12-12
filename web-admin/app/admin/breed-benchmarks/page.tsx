@@ -1,3 +1,4 @@
+import { RedirectSaveErrorDialog } from "@/components/save-error-dialog";
 import Link from "next/link";
 
 import {
@@ -120,7 +121,8 @@ export default async function BreedBenchmarksPage({ searchParams }: BreedBenchma
           </div>
 
           {notice ? <p className="login-banner login-banner-notice">{decodeURIComponent(notice)}</p> : null}
-          {error ? <p className="login-banner login-banner-error">{decodeURIComponent(error)}</p> : null}
+          <RedirectSaveErrorDialog />
+          {error ? <p className="login-banner login-banner-error">{error}</p> : null}
 
           <div className="breed-benchmark-table-wrap">
             <table className="breed-benchmark-table">
